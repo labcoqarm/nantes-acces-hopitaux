@@ -1,0 +1,17 @@
+{
+    "routingDefaults":{
+        "bikeSpeed":        4,
+        "bikeSwitchCost":        0,
+        "bikeSwitchTime":        0,
+        "carSpeed":        13.9,
+        "clampInitialWait":        -1,
+        "walkReluctance":        2,
+        "walkSpeed":        0.84
+    },
+    "timeouts":[
+        5,
+        4,
+        3,
+        1
+    ]
+}

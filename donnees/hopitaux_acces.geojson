@@ -1,0 +1,26 @@
+{
+"type": "FeatureCollection",
+"name": "hopitaux_acces",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "hopital": "Polyclinique de l'Atlantique", "ecartM": 112.0 }, "geometry": { "type": "Point", "coordinates": [ -1.6122585, 47.2268188 ] } },
+{ "type": "Feature", "properties": { "hopital": "Le Tourville", "ecartM": 15.0 }, "geometry": { "type": "Point", "coordinates": [ -1.557980782559905, 47.210028209420088 ] } },
+{ "type": "Feature", "properties": { "hopital": "Institut de la main", "ecartM": 42.0 }, "geometry": { "type": "Point", "coordinates": [ -1.612867906384465, 47.22343823059061 ] } },
+{ "type": "Feature", "properties": { "hopital": "Clinique Bretéché", "ecartM": 40.0 }, "geometry": { "type": "Point", "coordinates": [ -1.546993147627409, 47.226309581447104 ] } },
+{ "type": "Feature", "properties": { "hopital": "ESEAN", "ecartM": 52.0 }, "geometry": { "type": "Point", "coordinates": [ -1.524994448162971, 47.186020659052502 ] } },
+{ "type": "Feature", "properties": { "hopital": "Clinique Jules Verne", "ecartM": 91.0 }, "geometry": { "type": "Point", "coordinates": [ -1.518551929321373, 47.248146423672765 ] } },
+{ "type": "Feature", "properties": { "hopital": "Hôpital privé du Confluent", "ecartM": 0.0 }, "geometry": { "type": "Point", "coordinates": [ -1.548098953031255, 47.195284664205914 ] } },
+{ "type": "Feature", "properties": { "hopital": "Centre de Convalescence Mutualiste", "ecartM": 56.0 }, "geometry": { "type": "Point", "coordinates": [ -1.501243214966775, 47.192129292840036 ] } },
+{ "type": "Feature", "properties": { "hopital": "C.H.U Saint-Jacques", "ecartM": 175.0 }, "geometry": { "type": "Point", "coordinates": [ -1.537307191843957, 47.199329831723695 ] } },
+{ "type": "Feature", "properties": { "hopital": "Hôpital Nord Guillaume et René Laennec", "ecartM": 104.0 }, "geometry": { "type": "Point", "coordinates": [ -1.640253822645092, 47.237368785213192 ] } },
+{ "type": "Feature", "properties": { "hopital": "Hopital intercommunal Sèvre et Loire", "ecartM": 106.0 }, "geometry": { "type": "Point", "coordinates": [ -1.4920378, 47.1784465 ] } },
+{ "type": "Feature", "properties": { "hopital": "Hôpital Bellier", "ecartM": 55.0 }, "geometry": { "type": "Point", "coordinates": [ -1.5224637, 47.22248 ] } },
+{ "type": "Feature", "properties": { "hopital": "Centre Hospitalier Georges Daumezon", "ecartM": 63.0 }, "geometry": { "type": "Point", "coordinates": [ -1.560880033885969, 47.176742556687799 ] } },
+{ "type": "Feature", "properties": { "hopital": "Institut de cancérologie de l'ouest", "ecartM": 75.0 }, "geometry": { "type": "Point", "coordinates": [ -1.636758, 47.237299699999987 ] } },
+{ "type": "Feature", "properties": { "hopital": "Hôpital de jour Le Pont du Cens", "ecartM": 48.0 }, "geometry": { "type": "Point", "coordinates": [ -1.576446910204531, 47.245633838832433 ] } },
+{ "type": "Feature", "properties": { "hopital": "Centre Hospitalier Georges Daumézon", "ecartM": 53.0 }, "geometry": { "type": "Point", "coordinates": [ -1.5788518, 47.179193 ] } },
+{ "type": "Feature", "properties": { "hopital": "Clinique du Parc", "ecartM": 34.0 }, "geometry": { "type": "Point", "coordinates": [ -1.56194441127948, 47.227206124417222 ] } },
+{ "type": "Feature", "properties": { "hopital": "Hôtel Dieu", "ecartM": 116.0 }, "geometry": { "type": "Point", "coordinates": [ -1.552491637578866, 47.211023933381092 ] } },
+{ "type": "Feature", "properties": { "hopital": "La Tourmaline UGECAM", "ecartM": 118.0 }, "geometry": { "type": "Point", "coordinates": [ -1.6334818, 47.2214494 ] } }
+]
+}

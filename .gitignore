@@ -1,0 +1,11 @@
+# Fichiers lourds d'OpenTripPlanner, recréés ou téléchargés (voir README)
+otp/*.jar
+otp/graphs/default/Graph.obj
+otp/graphs/default/*.pbf
+
+# Fichiers internes de R, RStudio et Quarto
+.Rproj.user/
+.Rhistory
+.RData
+rapport_files/
+*_cache/

@@ -1,13 +1,20 @@
 ---
 title: "Se déplacer dans la métropole de Nantes : des gares aux hôpitaux, une analyse comparative de l'accessibilité"
 author: "Armand Lecoq"
-date: "2025"
+date: "2025-03-20"
+date-format: "YYYY"
 lang: fr
+language:
+  title-block-author-single: "Auteur"
+  title-block-published: "Année"
 format:
   html:
     toc: true
     toc-depth: 3
-    theme: lux
+    theme: cosmo
+    mainfont: Arial
+    fontsize: 1rem
+    linestretch: 1.55
     number-sections: true
     embed-resources: true
     output-file: index.html
@@ -43,8 +50,27 @@ tram <- st_read(here("donnees", "tramway.geojson"), quiet = TRUE) |>
   st_transform(4326) |>
   mutate(couleur = paste0("#", route_colo))
 
-# Mêmes couleurs de modes dans tous les graphiques et toutes les cartes
-couleursModes <- c("Marche" = "#FF7F00", "Vélo" = "#377EB8", "Voiture" = "#E41A1C", "Transports en commun" = "#984EA3")
+# Mêmes couleurs de modes dans tous les graphiques et toutes les cartes : teintes sourdes, distinctes pour les daltoniens
+couleursModes <- c("Marche" = "#d08a2e", "Vélo" = "#2f6f8f", "Voiture" = "#a63d40", "Transports en commun" = "#6e5a99")
+
+# Thème des graphiques : titre aligné à gauche, grille légère, pas de cadre
+theme_rapport <- function(base_size = 12) {
+  theme_minimal(base_size = base_size, base_family = "sans") +
+    theme(
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      plot.title = element_text(face = "bold", size = rel(1.15)),
+      plot.subtitle = element_text(colour = "grey35", margin = margin(b = 10)),
+      plot.caption = element_text(colour = "grey45", hjust = 0, size = rel(0.8)),
+      strip.text = element_text(face = "bold", hjust = 0),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = "grey90", linewidth = 0.3),
+      plot.background = element_rect(fill = "white", colour = NA))
+}
+
+# Symboles des cartes : gare en blanc cerclé de noir, hôpital en rouge sombre
+couleurGare <- "#1f1f1f"
+couleurHopital <- "#a63d40"
 gareCentrale <- filter(gares, gare == "Nantes")
 depart <- filter(hopitaux, role == "Départ")
 arrivee <- filter(hopitaux, role == "Arrivée")
@@ -96,7 +122,10 @@ fondsCarte <- function() {
 ```
 
 ```{css}
-p, li { text-align: justify; hyphens: auto; }
+p, li { hyphens: auto; }
+h1, h2, h3 { font-weight: 700; letter-spacing: 0; text-transform: none; }
+.figure-caption, figcaption { color: #555; font-size: 0.9rem; }
+.leaflet-container { font-family: Arial, sans-serif; }
 ```
 
 # Introduction
@@ -125,34 +154,38 @@ La gare de Nantes, sur la rive droite de la Loire, est entourée de lignes de tr
 
 ```{r}
 #| label: fig-duree-hopitaux
-#| fig-height: 6
+#| fig-height: 3.6
 #| fig-width: 8
 
-ggplot(parcoursHop, aes(x = reorder(modeTransport, duree), y = duree, fill = modeTransport)) +
-  geom_col(colour = "black", width = 0.7) +
-  geom_text(aes(label = paste(duree, "min")), vjust = -0.5, size = 4) +
-  scale_fill_manual(values = couleursModes) +
-  scale_y_continuous(limits = c(0, max(parcoursHop$duree) * 1.15)) +
-  labs(title = "Temps de parcours entre l'hôpital le plus proche\net l'hôpital le plus éloigné de la gare de Nantes", subtitle = "Premier itinéraire proposé par OpenTripPlanner, jeudi 20 mars 2025 à 16 h 30", x = "Mode de transport", y = "Durée (minutes)") +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "none")
+ggplot(parcoursHop, aes(x = duree, y = reorder(modeTransport, -duree), fill = modeTransport)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = paste(duree, "min")), hjust = -0.15, size = 4) +
+  scale_fill_manual(values = couleursModes, guide = "none") +
+  scale_x_continuous(limits = c(0, max(parcoursHop$duree) * 1.15), expand = expansion(mult = c(0, 0))) +
+  labs(
+    title = sprintf("Entre les deux hôpitaux, %d min en voiture, %d à vélo, %d à pied", dureeHop("Voiture"), dureeHop("Vélo"), dureeHop("Marche")),
+    subtitle = "Hôpital le plus proche et hôpital le plus éloigné de la gare de Nantes, jeudi 20 mars 2025 à 16 h 30",
+    caption = "Premier itinéraire proposé par OpenTripPlanner pour chaque mode.",
+    x = "Durée (minutes)",
+    y = NULL) +
+  theme_rapport() +
+  theme(panel.grid.major.y = element_blank())
 ```
 
 La voiture met `r dureeHop("Voiture")` minutes pour `r kmHop("Voiture")` km  : elle fait plus de chemin que les autres modes, mais par des axes rapides. Le vélo met `r dureeHop("Vélo")` minutes pour `r kmHop("Vélo")` km, et les transports en commun `r dureeHop("Transports en commun")` minutes, attente et correspondances comprises. La marche demande `r dureeHop("Marche")` minutes : hors de question pour un besoin urgent.
 
 ```{r}
 #| label: carte-itineraires
+#| fig-cap: "Itinéraires entre l'hôpital le plus proche et le plus éloigné de la gare de Nantes. Les modes s'affichent ou se masquent dans le menu en haut à droite."
 
 carteItin <- fondsCarte()
 for (m in names(couleursModes)) carteItin <- addPolylines(carteItin, data = filter(itinHopitaux, modeTransport == m), color = couleursModes[[m]], weight = 4, opacity = 0.8, popup = paste0(m, " : ", dureeHop(m), " min"), group = m)
 carteItin |>
-  addCircleMarkers(data = depart, radius = 7, color = "#FFFFFF", fillColor = "#2C3E50", fillOpacity = 0.9, weight = 1.5, label = paste("Départ :", depart$hopital)) |>
-  addCircleMarkers(data = arrivee, radius = 7, color = "#FFFFFF", fillColor = "#2C3E50", fillOpacity = 0.9, weight = 1.5, label = paste("Arrivée :", arrivee$hopital)) |>
+  addCircleMarkers(data = depart, radius = 6, color = "#FFFFFF", fillColor = couleurHopital, fillOpacity = 1, weight = 1.5, label = paste("Départ :", depart$hopital)) |>
+  addCircleMarkers(data = arrivee, radius = 6, color = "#FFFFFF", fillColor = couleurHopital, fillOpacity = 1, weight = 1.5, label = paste("Arrivée :", arrivee$hopital)) |>
   addLayersControl(baseGroups = fonds, overlayGroups = names(couleursModes), options = layersControlOptions(collapsed = FALSE)) |>
   addLegend(position = "bottomright", colors = couleursModes, labels = names(couleursModes), title = "Mode de transport")
 ```
-
-***Itinéraires entre l'hôpital le plus proche et le plus éloigné de la gare de Nantes***
 
 Le tracé de chaque mode traverse des tissus urbains différents : centre-ville, quartiers résidentiels, zones d'activités. La voiture contourne par les axes rapides quand la marche et le vélo coupent au plus court.
 
@@ -160,10 +193,11 @@ Le tracé de chaque mode traverse des tissus urbains différents : centre-ville,
 
 ```{r}
 #| label: carte-isochrones
+#| fig-cap: "Isochrones d'accessibilité depuis la gare de Nantes, jeudi 20 mars 2025 à 8 h. Un seul mode est affiché au départ ; les autres se choisissent dans le menu."
 
 palettesIso <- list("Marche" = "Oranges", "Vélo" = "Blues", "Voiture" = "Reds", "Transports en commun" = "Purples")
 carteIso <- fondsCarte() |>
-  addPolylines(data = contour, color = "#2C3E50", weight = 3, opacity = 0.8, dashArray = "5, 5", label = "Limite de Nantes Métropole")
+  addPolylines(data = contour, color = "#555555", weight = 1.5, opacity = 0.8, dashArray = "4, 4", label = "Limite de Nantes Métropole")
 for (m in names(palettesIso)) {
   iso <- arrange(filter(isochrones, modeTransport == m), desc(minutes))
   pal <- colorFactor(palettesIso[[m]], domain = iso$minutes, reverse = TRUE)
@@ -173,13 +207,11 @@ for (m in names(palettesIso)) {
 }
 carteIso |>
   addPolylines(data = tram, color = ~couleur, weight = 4, opacity = 1, group = "Tramway", label = ~paste("Ligne", route_shor)) |>
-  addCircleMarkers(data = hopitaux, radius = 5, color = "#FFFFFF", fillColor = "#2C3E50", fillOpacity = 0.9, weight = 1.5, label = ~hopital, group = "Hôpitaux") |>
-  addCircleMarkers(data = gareCentrale, radius = 7, color = "#000000", fillColor = "#FFD700", fillOpacity = 0.9, weight = 2, label = "Gare de Nantes") |>
+  addCircleMarkers(data = hopitaux, radius = 5, color = "#FFFFFF", fillColor = couleurHopital, fillOpacity = 1, weight = 1.5, label = ~hopital, group = "Hôpitaux") |>
+  addCircleMarkers(data = gareCentrale, radius = 6, color = couleurGare, fillColor = "#FFFFFF", fillOpacity = 1, weight = 2.5, label = "Gare de Nantes") |>
   addLayersControl(baseGroups = fonds, overlayGroups = c(names(palettesIso), "Tramway", "Hôpitaux"), options = layersControlOptions(collapsed = FALSE)) |>
   hideGroup(c("Vélo", "Voiture", "Transports en commun"))
 ```
-
-***Isochrones d'accessibilité depuis la gare de Nantes, jeudi 20 mars 2025 à 8 h***
 
 Une isochrone délimite la zone atteignable en un temps donné depuis la gare de Nantes. Les paliers vont de 15 à 60 minutes pour la marche, le vélo et les transports en commun, et de 5 à 30 minutes pour la voiture, beaucoup plus rapide.
 
@@ -190,22 +222,32 @@ Une isochrone délimite la zone atteignable en un temps donné depuis la gare de
 
 ## Des gares aux hôpitaux
 
-Le calcul porte maintenant sur tous les trajets possibles entre les `r nrow(gares)` gares et les `r nrow(hopitaux)` hôpitaux, pour chaque mode, au départ à 8 h. Chaque boîte contient la moitié des trajets, de part et d'autre de la médiane ; les moustaches et les points isolés montrent les trajets les plus courts et les plus longs.
+Le calcul porte maintenant sur tous les trajets possibles entre les `r nrow(gares)` gares et les `r nrow(hopitaux)` hôpitaux, pour chaque mode, au départ à 8 h. Chaque point est un trajet ; le trait vertical marque la médiane du mode. L'échelle est logarithmique, sinon les trajets à pied écraseraient les autres.
 
 ```{r}
 #| label: fig-boites
-#| fig-height: 6
-#| fig-width: 8
+#| fig-height: 5
+#| fig-width: 9
 
-figBoites <- ggplot(trajets, aes(x = reorder(modeTransport, dureeMin, FUN = median), y = dureeMin, fill = modeTransport)) +
-  geom_boxplot() +
-  stat_summary(fun = median, geom = "text", aes(label = paste(round(after_stat(y)), "min")), hjust = 0, position = position_nudge(x = 0.42), size = 3.5) +
-  scale_fill_manual(values = couleursModes) +
-  scale_x_discrete(expand = expansion(add = c(0.6, 0.9))) +
-  labs(title = "Temps de parcours des gares vers les hôpitaux de Nantes Métropole", subtitle = "Tous les couples gare-hôpital, départ le jeudi 20 mars 2025 à 8 h", x = "Mode de transport", y = "Durée (minutes)") +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "none")
-ggsave(here("figures", "durees_gares_hopitaux.png"), figBoites, width = 8, height = 6, dpi = 150, bg = "white")
+ordreModes <- medianes$modeTransport[order(medianes$mediane)]
+trajets$modeTransport <- factor(trajets$modeTransport, levels = rev(ordreModes))
+medianes$modeTransport <- factor(medianes$modeTransport, levels = rev(ordreModes))
+set.seed(1)
+figBoites <- ggplot(trajets, aes(x = dureeMin, y = modeTransport, colour = modeTransport)) +
+  geom_jitter(height = 0.22, width = 0, size = 1.3, alpha = 0.45) +
+  geom_point(data = medianes, aes(x = mediane, y = modeTransport), shape = 124, size = 9, colour = "grey15", inherit.aes = FALSE) +
+  geom_text(data = medianes, aes(x = mediane, y = modeTransport, label = paste(mediane, "min")), nudge_y = 0.42, size = 3.6, colour = "grey15", inherit.aes = FALSE) +
+  scale_colour_manual(values = couleursModes, guide = "none") +
+  scale_x_log10(breaks = c(5, 15, 30, 60, 120, 240, 480), labels = c("5", "15", "30", "60", "120", "240", "480")) +
+  labs(
+    title = sprintf("Médiane d'un trajet gare-hôpital : %d min en voiture, %d à vélo, %d en transports en commun", medMode("Voiture"), medMode("Vélo"), medMode("Transports en commun")),
+    subtitle = sprintf("%d gares vers %d hôpitaux, jeudi 20 mars 2025 à 8 h ; à pied, médiane de %d min", nrow(gares), nrow(hopitaux), medMode("Marche")),
+    caption = "Échelle logarithmique. Trait noir : médiane du mode.",
+    x = "Durée (minutes)",
+    y = NULL) +
+  theme_rapport() +
+  theme(panel.grid.major.y = element_blank())
+ggsave(here("figures", "durees_gares_hopitaux.png"), figBoites, width = 9, height = 5, dpi = 150, bg = "white")
 figBoites
 ```
 
@@ -213,16 +255,15 @@ Les durées médianes sont de `r medMode("Voiture")` minutes en voiture, `r medM
 
 ```{r}
 #| label: carte-gares
+#| fig-cap: "Gares (ronds blancs), hôpitaux (ronds rouges) et tramway dans la métropole de Nantes."
 
 fondsCarte() |>
-  addPolygons(data = communes, color = "#000000", weight = 1, opacity = 0.5, fillOpacity = 0, label = ~NOM, group = "Communes") |>
+  addPolygons(data = communes, color = "#777777", weight = 0.8, opacity = 0.7, fillOpacity = 0, label = ~NOM, group = "Communes") |>
   addPolylines(data = tram, color = ~couleur, weight = 3, opacity = 0.9, label = ~paste("Ligne", route_shor), group = "Tramway") |>
-  addCircleMarkers(data = gares, radius = 6, color = "#000000", fillColor = "#FFD700", fillOpacity = 0.9, weight = 2, label = ~paste0(gare, " (", commune, ")"), group = "Gares") |>
-  addCircleMarkers(data = hopitaux, radius = 5, color = "#FFFFFF", fillColor = "#2C3E50", fillOpacity = 0.9, weight = 1.5, label = ~hopital, group = "Hôpitaux") |>
+  addCircleMarkers(data = gares, radius = 5, color = couleurGare, fillColor = "#FFFFFF", fillOpacity = 1, weight = 2.5, label = ~paste0(gare, " (", commune, ")"), group = "Gares") |>
+  addCircleMarkers(data = hopitaux, radius = 5, color = "#FFFFFF", fillColor = couleurHopital, fillOpacity = 1, weight = 1.5, label = ~hopital, group = "Hôpitaux") |>
   addLayersControl(baseGroups = fonds, overlayGroups = c("Gares", "Hôpitaux", "Tramway", "Communes"), options = layersControlOptions(collapsed = FALSE))
 ```
-
-***Gares, hôpitaux et tramway dans la métropole de Nantes***
 
 Les hôpitaux sont groupés près du centre, souvent à proximité les uns des autres, du tramway et de quelques gares. Le tramway relie certaines gares entre elles et aux hôpitaux. Nantes regroupe `r nbHopNantes` des `r nrow(hopitaux)` hôpitaux mais seulement `r nbGaresNantes` des `r nrow(gares)` gares : `r nbCommunesHop` autres communes ont au moins un hôpital, `r nbCommunesGares` au moins une gare, et certaines n'ont ni l'un ni l'autre.
 
@@ -236,30 +277,47 @@ nuage <- ggplot(parGare, aes(x = distanceMed, y = dureeMed, colour = modeTranspo
   geom_point(size = 3, alpha = 0.7) +
   scale_colour_manual(values = couleursModes, name = "Mode de transport") +
   labs(title = "Distance et durée médianes des trajets vers les hôpitaux, par gare", x = "Distance médiane (km)", y = "Durée médiane (min)") +
-  theme_minimal()
-ggplotly(nuage, tooltip = "text")
+  theme_rapport(11)
+ggplotly(nuage, tooltip = "text") |>
+  layout(legend = list(orientation = "h", x = 0, y = 1.08), font = list(family = "Arial")) |>
+  config(displayModeBar = FALSE)
 ```
 
 Pour chaque gare, ce graphique place la distance et la durée médianes de ses trajets vers les hôpitaux. Plus la distance augmente, plus le trajet est long, mais la pente change selon le mode : forte pour la marche, plus faible pour le vélo et les transports en commun, très faible pour la voiture. Dans les quatre modes, `r gareLente("Voiture")` est la gare dont les trajets sont les plus longs.
 
 ## Depuis chaque gare : l'hôpital le plus rapide à atteindre
 
-En cas d'urgence, ce qui compte est l'hôpital le plus rapide à atteindre, pas la moyenne de tous les trajets. Pour chaque gare et chaque mode, le graphique garde donc ce seul trajet et le classe de « très bonne » à « faible » accessibilité.
+En cas d'urgence, ce qui compte est l'hôpital le plus rapide à atteindre, pas la moyenne de tous les trajets. Pour chaque gare et chaque mode, le graphique garde donc ce seul trajet ; les bandes grises séparent les paliers de 15, 30 et 45 minutes.
 
 ```{r}
 #| label: fig-plus-rapide
-#| fig-height: 8
-#| fig-width: 9
+#| fig-height: 7
+#| fig-width: 10
 
-figRapide <- ggplot(plusRapide, aes(x = dureeMin, y = reorder(gare, dureeMin), fill = acces)) +
-  geom_point(shape = 21, size = 3, alpha = 0.9) +
-  facet_wrap(~modeTransport, scales = "free_x") +
-  scale_fill_manual(values = c("#2ca25f", "#99d8c9", "#fdbb84", "#e34a33"), drop = FALSE) +
-  labs(title = "Temps pour rejoindre l'hôpital le plus rapide à atteindre, depuis chaque gare", subtitle = "Nantes Métropole, départ le jeudi 20 mars 2025 à 8 h", x = "Durée (minutes)", y = NULL, fill = "Accessibilité") +
-  theme_minimal() +
-  theme(axis.text.y = element_text(size = 7), legend.position = "bottom") +
-  guides(fill = guide_legend(nrow = 2))
-ggsave(here("figures", "hopital_le_plus_rapide.png"), figRapide, width = 9, height = 8, dpi = 150, bg = "white")
+ordreGares <- plusRapide |> filter(modeTransport == "Voiture") |> arrange(desc(dureeMin)) |> pull(gare)
+plusRapide$gare <- factor(plusRapide$gare, levels = ordreGares)
+plusRapide$modeTransport <- factor(plusRapide$modeTransport, levels = c("Voiture", "Vélo", "Transports en commun", "Marche"))
+# Bandes de fond pour les classes d'accessibilité, sur une seule échelle logarithmique
+bandes <- data.frame(xmin = c(1.5, 15, 30, 45), xmax = c(15, 30, 45, 400), classe = c("moins de 15 min", "15 à 30 min", "30 à 45 min", "plus de 45 min"))
+figRapide <- ggplot(plusRapide, aes(x = dureeMin, y = gare)) +
+  geom_rect(data = bandes, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf), fill = c("#f1f1ee", "#ffffff", "#f1f1ee", "#ffffff"), inherit.aes = FALSE) +
+  geom_line(aes(group = gare), colour = "grey80", linewidth = 0.6) +
+  # Point de la marche plus petit, dessiné par-dessus : quand le trajet en transports en commun se fait à pied, les deux restent visibles
+  geom_point(data = \(d) filter(d, modeTransport != "Marche"), aes(colour = modeTransport), size = 3) +
+  geom_point(data = \(d) filter(d, modeTransport == "Marche"), aes(colour = modeTransport), size = 1.9) +
+  annotate("text", x = c(sqrt(2 * 15), sqrt(15 * 30), sqrt(30 * 45), sqrt(45 * 400)), y = length(ordreGares) + 0.9, label = bandes$classe, size = 3.1, colour = "grey40") +
+  scale_colour_manual(values = couleursModes, name = NULL) +
+  scale_x_log10(breaks = c(2, 5, 15, 30, 45, 60, 120, 240), limits = c(1.5, 400), expand = expansion(mult = 0)) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1.6))) +
+  labs(
+    title = sprintf("%d gares sur %d sont à moins de 15 min d'un hôpital en voiture, %d à vélo, %d en transports en commun", nbRapides("Voiture"), nrow(gares), nbRapides("Vélo"), nbRapides("Transports en commun")),
+    subtitle = "Temps pour rejoindre l'hôpital le plus rapide à atteindre depuis chaque gare, départ le jeudi 20 mars 2025 à 8 h",
+    caption = "Gares rangées selon le temps en voiture. Échelle logarithmique. Petit point orange dans un point violet : le trajet en transports en commun se fait entièrement à pied.",
+    x = "Durée (minutes)",
+    y = NULL) +
+  theme_rapport(11) +
+  theme(legend.position = "top", legend.justification = "left", legend.location = "plot", panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = "grey88", linewidth = 0.3))
+ggsave(here("figures", "hopital_le_plus_rapide.png"), figRapide, width = 10, height = 7, dpi = 150, bg = "white")
 figRapide
 ```
 
@@ -273,7 +331,7 @@ Plusieurs leviers existent : prolonger les pistes cyclables et le réseau de tra
 
 Les résultats dépendent de la qualité des données OpenStreetMap et des paramètres d'OTP (vitesse de marche de 0,84 m/s, vélo à 4 m/s). Ils ne disent rien des conditions de circulation réelles un matin de semaine, et gagneraient à être croisés avec des variables socio-économiques.
 
-***Sources***
+## Sources {.unnumbered}
 
 - Nantes Métropole (2025). Aménagements cyclables, arrêts et circuits TAN. <https://data.nantesmetropole.fr>
 - transport.data.gouv.fr (2025). Naolib : arrêts, horaires et circuits (GTFS). <https://transport.data.gouv.fr/datasets/naolib-arrets-horaires-et-circuits>

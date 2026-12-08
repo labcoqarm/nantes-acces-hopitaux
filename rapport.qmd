@@ -55,7 +55,7 @@ couleursModes <- c("Marche" = "#d08a2e", "Vélo" = "#2f6f8f", "Voiture" = "#a63d
 
 # Thème des graphiques : titre aligné à gauche, grille légère, pas de cadre
 theme_rapport <- function(base_size = 12) {
-  theme_minimal(base_size = base_size, base_family = "sans") +
+  theme_minimal(base_size = base_size, base_family = "Arial") +
     theme(
       plot.title.position = "plot",
       plot.caption.position = "plot",
@@ -67,6 +67,8 @@ theme_rapport <- function(base_size = 12) {
       panel.grid.major = element_line(colour = "grey90", linewidth = 0.3),
       plot.background = element_rect(fill = "white", colour = NA))
 }
+# Textes posés sur les graphiques (étiquettes, annotations) en Arial aussi
+update_geom_defaults("text", list(family = "Arial"))
 
 # Symboles des cartes : gare en blanc cerclé de noir, hôpital en rouge sombre
 couleurGare <- "#1f1f1f"
@@ -83,7 +85,7 @@ parcoursHop <- itinHopitaux |>
 dureeHop <- function(m) parcoursHop$duree[parcoursHop$modeTransport == m]
 kmHop <- function(m) format(parcoursHop$distance[parcoursHop$modeTransport == m], decimal.mark = ",")
 
-# Durées médianes des trajets gares -> hôpitaux, par mode
+# Durées médianes des trajets des gares vers les hôpitaux, par mode
 medianes <- trajets |>
   group_by(modeTransport) |>
   summarise(mediane = round(median(dureeMin)))
@@ -172,7 +174,7 @@ ggplot(parcoursHop, aes(x = duree, y = reorder(modeTransport, -duree), fill = mo
   theme(panel.grid.major.y = element_blank())
 ```
 
-La voiture met `r dureeHop("Voiture")` minutes pour `r kmHop("Voiture")` km  : elle fait plus de chemin que les autres modes, mais par des axes rapides. Le vélo met `r dureeHop("Vélo")` minutes pour `r kmHop("Vélo")` km, et les transports en commun `r dureeHop("Transports en commun")` minutes, attente et correspondances comprises. La marche demande `r dureeHop("Marche")` minutes : hors de question pour un besoin urgent.
+La voiture met `r dureeHop("Voiture")` minutes pour `r kmHop("Voiture")` km : elle fait plus de chemin que les autres modes, mais par des axes rapides. Le vélo met `r dureeHop("Vélo")` minutes pour `r kmHop("Vélo")` km, et les transports en commun `r dureeHop("Transports en commun")` minutes, attente et correspondances comprises. La marche demande `r dureeHop("Marche")` minutes : hors de question pour un besoin urgent.
 
 ```{r}
 #| label: carte-itineraires
@@ -333,9 +335,11 @@ Les résultats dépendent de la qualité des données OpenStreetMap et des param
 
 ## Sources {.unnumbered}
 
-- Nantes Métropole (2025). Aménagements cyclables, arrêts et circuits TAN. <https://data.nantesmetropole.fr>
+- Nantes Métropole (2025). Arrêts et circuits TAN. <https://data.nantesmetropole.fr>
 - transport.data.gouv.fr (2025). Naolib : arrêts, horaires et circuits (GTFS). <https://transport.data.gouv.fr/datasets/naolib-arrets-horaires-et-circuits>
 - SNCF, via data.gouv.fr (2025). Liste des gares. <https://www.data.gouv.fr/fr/datasets/liste-des-gares/>
 - IGN (2025). ADMIN EXPRESS et BD TOPO. <https://geoservices.ign.fr>
 - Geofabrik (2025). Extrait OpenStreetMap Pays de la Loire, © contributeurs OpenStreetMap. <https://download.geofabrik.de/europe/france.html>
 - OpenTripPlanner 1.5 et le paquet R `opentripplanner`. <https://docs.ropensci.org/opentripplanner/>
+
+Licences : OpenStreetMap, GTFS Naolib, données de Nantes Métropole et liste des gares SNCF sous ODbL ; ADMIN EXPRESS et BD TOPO de l'IGN sous Licence Ouverte 2.0.

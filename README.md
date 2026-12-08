@@ -59,4 +59,6 @@ figures/              graphiques du README
 - Geofabrik (2025) : extrait OpenStreetMap Pays de la Loire, © contributeurs OpenStreetMap, licence ODbL.
 - OpenTripPlanner 1.5 et le paquet R `opentripplanner` (rOpenSci).
 
+Licences : OpenStreetMap, GTFS Naolib, données de Nantes Métropole et liste des gares SNCF sous ODbL ; ADMIN EXPRESS et BD TOPO de l'IGN sous Licence Ouverte 2.0 ; OpenTripPlanner sous licence LGPL.
+
 Réalisation : Armand Lecoq.

@@ -9,3 +9,4 @@ otp/graphs/default/*.pbf
 .RData
 rapport_files/
 *_cache/
+*.pdf

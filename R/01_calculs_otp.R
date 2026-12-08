@@ -1,6 +1,6 @@
 # Accessibilité des hôpitaux depuis les gares de Nantes Métropole : itinéraires et isochrones calculés avec OpenTripPlanner 1.5
 # Lancer depuis le projet RStudio, après R/00_points_acces.R. Il faut Java 8 ; le jar OTP et le graphe sont créés dans otp/ s'ils manquent (voir README).
-# Écrit resultats/resultats.gpkg et resultats/trajets_gares_hopitaux.csv, lus ensuite par rapport.qmd. Durée : 10 à 30 min.
+# Écrit resultats/resultats.gpkg et resultats/trajets_gares_hopitaux.csv, lus ensuite par rapport.qmd. Durée : 20 à 40 min, plus 15 min au premier lancement pour construire le graphe.
 
 library(here)
 library(sf)
@@ -81,7 +81,7 @@ taillePaquet <- 6
 paquets <- split(seq_len(nrow(paires)), paste(paires$decalage, ceiling(paires$iGare / taillePaquet)))
 calculerPaquet <- function(i, m) suppressMessages(otp_plan(otpcon, fromPlace = st_coordinates(gares)[paires$iGare[i], , drop = FALSE], toPlace = st_coordinates(hopitaux)[paires$iHop[i], , drop = FALSE], fromID = gares$gare[paires$iGare[i]], toID = hopitaux$hopital[paires$iHop[i]], mode = modes[[m]], date_time = dateMatin, maxWalkDistance = marcheMax[[m]], numItineraries = 1, ncores = taillePaquet))
 calculerMode <- function(m) {
-  message(format(Sys.time(), "%H:%M"), " : trajets gares -> hôpitaux, ", m)
+  message(format(Sys.time(), "%H:%M"), " : trajets des gares vers les hôpitaux, ", m)
   resultats <- lapply(paquets, calculerPaquet, m = m)
   mutate(bind_rows(Filter(is.data.frame, resultats)), modeTransport = m)
 }
@@ -96,7 +96,7 @@ trajets <- itinMulti |>
 stopifnot(all(trajets$nbItineraires == 1))
 # Quelques trajets sans itinéraire sont normaux ; au-delà de 15 %, OTP n'a pas répondu à temps
 manquants <- nrow(paires) * length(modes) - nrow(trajets)
-message(manquants, " trajets gare -> hôpital sans itinéraire trouvé par OTP")
+message(manquants, " trajets gare-hôpital sans itinéraire trouvé par OTP")
 print(count(trajets, modeTransport))
 if (manquants > 0.15 * nrow(paires) * length(modes)) stop("Trop de trajets manquants : baisser taillePaquet (section 5) et relancer")
 

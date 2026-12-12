@@ -1,8 +1,8 @@
 # Des gares aux hôpitaux : l'accessibilité à Nantes Métropole selon le mode de transport
 
-Combien de temps faut-il pour rejoindre un hôpital depuis les gares de Nantes Métropole, à pied, à vélo, en voiture ou en transports en commun ? Les itinéraires et les isochrones sont calculés avec OpenTripPlanner à partir d'OpenStreetMap et des horaires du réseau Naolib, pour un jeudi ordinaire (20 mars 2025). Le projet vient d'un dossier d'analyse spatiale du M1 Géomatique (2025), repris et corrigé en 2026.
+Ce projet mesure le temps qu'il faut pour rejoindre un hôpital depuis les 18 gares de Nantes Métropole, à pied, à vélo, en voiture ou en transports en commun. Les itinéraires et les isochrones sont calculés avec OpenTripPlanner à partir d'OpenStreetMap et des horaires du réseau Naolib, pour un jeudi ordinaire (20 mars 2025). Le projet vient d'un dossier d'analyse spatiale du M1 Géomatique (2025), repris et corrigé en 2026.
 
-**Rapport complet, avec les cartes interactives : <https://labcoqarm.github.io/nantes-acces-hopitaux/>**
+Le rapport complet, avec les cartes interactives, est en ligne : <https://labcoqarm.github.io/nantes-acces-hopitaux/>
 
 ![Temps de parcours des gares vers les hôpitaux](figures/durees_gares_hopitaux.png)
 
@@ -14,10 +14,9 @@ Depuis les gares, le trajet médian vers un hôpital prend 25 minutes en voiture
 
 ## Méthode
 
-- 18 gares de la métropole (liste SNCF, une par nom) et 19 hôpitaux (objets OpenStreetMap étiquetés hôpital et nommés). Chaque hôpital est ramené sur la rue publique la plus proche (de 0 à 175 m) : sur une voie privée de son site, OTP ne trouve aucun itinéraire.
-- Trois analyses : le trajet entre l'hôpital le plus proche et le plus éloigné de la gare de Nantes ; les isochrones depuis la gare de Nantes ; tous les trajets entre gares et hôpitaux, pour quatre modes, au départ à 8 h.
-- OpenTripPlanner 1.5 piloté depuis R (`opentripplanner`). Paramètres de `router-config.json` : marche à 0,84 m/s, vélo à 4 m/s.
-- Pour chaque trajet, le premier itinéraire proposé par OTP. Sa durée inclut l'attente et les correspondances, sa distance est la somme de ses tronçons.
+Les 18 gares viennent de la liste SNCF (une par nom) et les 19 hôpitaux d'OpenStreetMap, où ne sont gardés que les objets étiquetés hôpital et nommés. Chaque hôpital est ramené sur la rue publique la plus proche, entre 0 et 175 m, parce que sur une voie privée de son site OTP ne trouve aucun itinéraire.
+
+Le calcul se fait avec OpenTripPlanner 1.5, piloté depuis R par le paquet `opentripplanner`, avec une marche à 0,84 m/s et un vélo à 4 m/s (`router-config.json`). Il compare d'abord le trajet entre l'hôpital le plus proche et le plus éloigné de la gare de Nantes, trace ensuite les isochrones autour de cette gare, puis calcule tous les trajets entre gares et hôpitaux pour les quatre modes, au départ à 8 h. Pour chaque trajet, seul le premier itinéraire proposé par OTP compte : sa durée inclut l'attente et les correspondances, et sa distance additionne tous ses tronçons.
 
 ## Corrections par rapport à la version de 2025
 

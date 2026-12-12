@@ -1,5 +1,5 @@
 ---
-title: "Se déplacer dans la métropole de Nantes : des gares aux hôpitaux, une analyse comparative de l'accessibilité"
+title: "Des gares aux hôpitaux : l'accessibilité selon le mode de transport dans la métropole de Nantes"
 author: "Armand Lecoq"
 date: "2025-03-20"
 date-format: "YYYY"
@@ -52,6 +52,9 @@ tram <- st_read(here("donnees", "tramway.geojson"), quiet = TRUE) |>
 
 # Mêmes couleurs de modes dans tous les graphiques et toutes les cartes : teintes sourdes, distinctes pour les daltoniens
 couleursModes <- c("Marche" = "#d08a2e", "Vélo" = "#2f6f8f", "Voiture" = "#a63d40", "Transports en commun" = "#6e5a99")
+
+# Arial déclarée pour les PNG sous Windows, qui ne connaissent sinon que « sans », « serif » et « mono »
+if (.Platform$OS.type == "windows") windowsFonts(Arial = windowsFont("Arial"))
 
 # Thème des graphiques : titre aligné à gauche, grille légère, pas de cadre
 theme_rapport <- function(base_size = 12) {
@@ -130,9 +133,9 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; text-transform: none; }
 .leaflet-container { font-family: Arial, sans-serif; }
 ```
 
-# Introduction
+# Pourquoi partir des gares
 
-Dans chaque territoire, l'accès aux services essentiels, ici les hôpitaux, conditionne la qualité de vie des habitants. La métropole de Nantes gagne des habitants, et les déplacements augmentent avec eux. Elle construit aussi de nouveaux équipements, comme le futur CHU de l'île de Nantes (hôpital Loire Santé), dont l'ouverture est repoussée à l'été 2028 et dont l'implantation en zone inondable a fait débat.
+La métropole de Nantes gagne des habitants, et les déplacements augmentent avec eux. Elle construit aussi de nouveaux équipements, comme le futur CHU de l'île de Nantes (hôpital Loire Santé), dont l'ouverture est repoussée à l'été 2028 et dont l'implantation en zone inondable a fait débat.
 
 L'analyse reste à l'échelle métropolitaine, mais elle rejoint le projet de TER métropolitain, qui doit relier les communes périphériques aux services du centre. Elle porte donc sur l'accès aux hôpitaux depuis les gares de la métropole, à commencer par la gare de Nantes, la plus centrale, pour quatre modes : marche, vélo, transports en commun et voiture.
 
@@ -165,7 +168,7 @@ ggplot(parcoursHop, aes(x = duree, y = reorder(modeTransport, -duree), fill = mo
   scale_fill_manual(values = couleursModes, guide = "none") +
   scale_x_continuous(limits = c(0, max(parcoursHop$duree) * 1.15), expand = expansion(mult = c(0, 0))) +
   labs(
-    title = sprintf("Entre les deux hôpitaux, %d min en voiture, %d à vélo, %d à pied", dureeHop("Voiture"), dureeHop("Vélo"), dureeHop("Marche")),
+    title = sprintf("Entre les deux hôpitaux, la voiture met %d min et la marche %d", dureeHop("Voiture"), dureeHop("Marche")),
     subtitle = "Hôpital le plus proche et hôpital le plus éloigné de la gare de Nantes, jeudi 20 mars 2025 à 16 h 30",
     caption = "Premier itinéraire proposé par OpenTripPlanner pour chaque mode.",
     x = "Durée (minutes)",
@@ -189,7 +192,7 @@ carteItin |>
   addLegend(position = "bottomright", colors = couleursModes, labels = names(couleursModes), title = "Mode de transport")
 ```
 
-Le tracé de chaque mode traverse des tissus urbains différents : centre-ville, quartiers résidentiels, zones d'activités. La voiture contourne par les axes rapides quand la marche et le vélo coupent au plus court.
+Les tracés ne passent pas par les mêmes quartiers : la voiture contourne par les axes rapides quand la marche et le vélo coupent au plus court.
 
 ## D'une gare aux hôpitaux : les isochrones
 
@@ -217,10 +220,7 @@ carteIso |>
 
 Une isochrone délimite la zone atteignable en un temps donné depuis la gare de Nantes. Les paliers vont de 15 à 60 minutes pour la marche, le vélo et les transports en commun, et de 5 à 30 minutes pour la voiture, beaucoup plus rapide.
 
-- La marche reste cantonnée au centre-ville : elle sert aux déplacements courts.
-- Le vélo couvre le centre et une grande partie de la métropole, ce qui en fait le mode des distances moyennes.
-- La voiture couvre une large zone en 30 minutes, avec une forme étirée le long des axes routiers.
-- Les transports en commun couvrent moins loin, mais leur forme dessine les lignes du réseau. La couche du tramway peut être affichée par-dessus pour comparer cette forme aux lignes.
+À pied, on ne sort guère du centre-ville. Le vélo couvre le centre et une grande partie de la métropole, et la voiture une large zone en 30 minutes, étirée le long des axes routiers. Les transports en commun vont moins loin, mais leur zone suit les lignes du réseau ; la couche du tramway, affichable par-dessus, permet de le voir.
 
 ## Des gares aux hôpitaux
 
@@ -242,7 +242,7 @@ figBoites <- ggplot(trajets, aes(x = dureeMin, y = modeTransport, colour = modeT
   scale_colour_manual(values = couleursModes, guide = "none") +
   scale_x_log10(breaks = c(5, 15, 30, 60, 120, 240, 480), labels = c("5", "15", "30", "60", "120", "240", "480")) +
   labs(
-    title = sprintf("Médiane d'un trajet gare-hôpital : %d min en voiture, %d à vélo, %d en transports en commun", medMode("Voiture"), medMode("Vélo"), medMode("Transports en commun")),
+    title = sprintf("Un trajet gare-hôpital prend en médiane %d min en voiture et %d en transports en commun", medMode("Voiture"), medMode("Transports en commun")),
     subtitle = sprintf("%d gares vers %d hôpitaux, jeudi 20 mars 2025 à 8 h ; à pied, médiane de %d min", nrow(gares), nrow(hopitaux), medMode("Marche")),
     caption = "Échelle logarithmique. Trait noir : médiane du mode.",
     x = "Durée (minutes)",
@@ -289,7 +289,7 @@ Pour chaque gare, ce graphique place la distance et la durée médianes de ses t
 
 ## Depuis chaque gare : l'hôpital le plus rapide à atteindre
 
-En cas d'urgence, ce qui compte est l'hôpital le plus rapide à atteindre, pas la moyenne de tous les trajets. Pour chaque gare et chaque mode, le graphique garde donc ce seul trajet ; les bandes grises séparent les paliers de 15, 30 et 45 minutes.
+En cas d'urgence, seul compte l'hôpital le plus rapide à atteindre. Pour chaque gare et chaque mode, le graphique garde donc ce seul trajet ; les bandes grises séparent les paliers de 15, 30 et 45 minutes.
 
 ```{r}
 #| label: fig-plus-rapide
@@ -312,7 +312,7 @@ figRapide <- ggplot(plusRapide, aes(x = dureeMin, y = gare)) +
   scale_x_log10(breaks = c(2, 5, 15, 30, 45, 60, 120, 240), limits = c(1.5, 400), expand = expansion(mult = 0)) +
   scale_y_discrete(expand = expansion(add = c(0.6, 1.6))) +
   labs(
-    title = sprintf("%d gares sur %d sont à moins de 15 min d'un hôpital en voiture, %d à vélo, %d en transports en commun", nbRapides("Voiture"), nrow(gares), nbRapides("Vélo"), nbRapides("Transports en commun")),
+    title = sprintf("%d gares sur %d sont à moins de 15 min d'un hôpital en voiture, %d en transports en commun", nbRapides("Voiture"), nrow(gares), nbRapides("Transports en commun")),
     subtitle = "Temps pour rejoindre l'hôpital le plus rapide à atteindre depuis chaque gare, départ le jeudi 20 mars 2025 à 8 h",
     caption = "Gares rangées selon le temps en voiture. Échelle logarithmique. Petit point orange dans un point violet : le trajet en transports en commun se fait entièrement à pied.",
     x = "Durée (minutes)",
@@ -325,11 +325,11 @@ figRapide
 
 En voiture, `r nbRapides("Voiture")` gares sur `r nrow(gares)` sont à moins de 15 minutes d'un hôpital ; à vélo, `r nbRapides("Vélo")` ; en transports en commun, `r nbRapides("Transports en commun")`. Haluchère-Batignolles et Rezé-Pont-Rousseau le sont dans les quatre modes, marche comprise. La gare la moins bien placée est `r gareLente("Voiture")` : il lui faut `r dureeGare(gareLente("Voiture"), "Voiture")` minutes en voiture, `r dureeGare(gareLente("Voiture"), "Vélo")` à vélo et `r dureeGare(gareLente("Voiture"), "Transports en commun")` en transports en commun pour atteindre l'hôpital le plus rapide.
 
-# Conclusion
+# Bilan et limites
 
 Dans tous les résultats, la voiture est le mode le plus rapide pour rejoindre les hôpitaux depuis les gares de la métropole de Nantes, même quand elle parcourt plus de kilomètres. Les autres modes ne sont efficaces que sur certaines distances : la marche depuis les gares les plus proches du centre, le vélo et les transports en commun pour les trajets moyens.
 
-Plusieurs leviers existent : prolonger les pistes cyclables et le réseau de transports en commun vers les gares périphériques, ou implanter de nouveaux équipements en tenant compte du vieillissement de la population.
+Pour réduire cet écart, il faudrait prolonger les pistes cyclables et le réseau de transports en commun vers les gares périphériques, ou tenir compte du vieillissement de la population dans l'implantation des futurs équipements.
 
 Les résultats dépendent de la qualité des données OpenStreetMap et des paramètres d'OTP (vitesse de marche de 0,84 m/s, vélo à 4 m/s). Ils ne disent rien des conditions de circulation réelles un matin de semaine, et gagneraient à être croisés avec des variables socio-économiques.
 

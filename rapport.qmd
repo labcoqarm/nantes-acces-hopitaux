@@ -244,7 +244,7 @@ figBoites <- ggplot(trajets, aes(x = dureeMin, y = modeTransport, colour = modeT
   labs(
     title = sprintf("Un trajet gare-hôpital prend en médiane %d min en voiture et %d en transports en commun", medMode("Voiture"), medMode("Transports en commun")),
     subtitle = sprintf("%d gares vers %d hôpitaux, jeudi 20 mars 2025 à 8 h ; à pied, médiane de %d min", nrow(gares), nrow(hopitaux), medMode("Marche")),
-    caption = "Échelle logarithmique. Trait noir : médiane du mode.",
+    caption = "Échelle logarithmique. Trait noir : médiane du mode. Sources : OpenTripPlanner 1.5, OpenStreetMap, GTFS Naolib, SNCF, IGN.",
     x = "Durée (minutes)",
     y = NULL) +
   theme_rapport() +
@@ -314,7 +314,7 @@ figRapide <- ggplot(plusRapide, aes(x = dureeMin, y = gare)) +
   labs(
     title = sprintf("%d gares sur %d sont à moins de 15 min d'un hôpital en voiture, %d en transports en commun", nbRapides("Voiture"), nrow(gares), nbRapides("Transports en commun")),
     subtitle = "Temps pour rejoindre l'hôpital le plus rapide à atteindre depuis chaque gare, départ le jeudi 20 mars 2025 à 8 h",
-    caption = "Gares rangées selon le temps en voiture. Échelle logarithmique. Petit point orange dans un point violet : le trajet en transports en commun se fait entièrement à pied.",
+    caption = "Gares rangées selon le temps en voiture. Échelle logarithmique. Petit point orange dans un point violet : le trajet en transports en commun se fait entièrement à pied.\nSources : OpenTripPlanner 1.5, OpenStreetMap, GTFS Naolib, SNCF, IGN.",
     x = "Durée (minutes)",
     y = NULL) +
   theme_rapport(11) +
